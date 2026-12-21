@@ -4,9 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
 
 start_secure_session('bdo_pulse_sess', 3600);
 
@@ -214,14 +211,31 @@ $totalQuestions = count($questions);
                                         <?php
                                             $optId = (int)$opt['id'];
                                             $optText = $opt['option_text'];
-                                            $emoji = match ($optText) {
-                                                'Excellent', 'Very Satisfied' => '<i class="fa-solid fa-face-grin-stars"></i>',
-                                                'Very Good', 'Satisfied'      => '<i class="fa-solid fa-face-smile"></i>',
-                                                'Good', 'Neutral'             => '<i class="fa-solid fa-face-meh"></i>',
-                                                'Fair', 'Dissatisfied'        => '<i class="fa-solid fa-face-frown-open"></i>',
-                                                'Poor', 'Very Dissatisfied'   => '<i class="fa-solid fa-face-frown"></i>',
-                                                default                       => '<i class="fa-solid fa-circle-dot"></i>',
-                                            };
+                                            $emoji =switch ($optText) {
+    case 'Excellent':
+    case 'Very Satisfied':
+        $emoji = '<i class="fa-solid fa-face-grin-stars"></i>';
+        break;
+    case 'Very Good':
+    case 'Satisfied':
+        $emoji = '<i class="fa-solid fa-face-smile"></i>';
+        break;
+    case 'Good':
+    case 'Neutral':
+        $emoji = '<i class="fa-solid fa-face-meh"></i>';
+        break;
+    case 'Fair':
+    case 'Dissatisfied':
+        $emoji = '<i class="fa-solid fa-face-frown-open"></i>';
+        break;
+    case 'Poor':
+    case 'Very Dissatisfied':
+        $emoji = '<i class="fa-solid fa-face-frown"></i>';
+        break;
+    default:
+        $emoji = '<i class="fa-solid fa-circle-dot"></i>';
+        break;
+};
                                         ?>
                                         <label class="rating-card">
                                             <input
