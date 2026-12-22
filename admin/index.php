@@ -186,6 +186,9 @@ $chartPayload = [
         'data'   => array_map('intval', array_column($trendRows, 'cnt')),
     ],
 ];
+$logoPath = __DIR__ . '/../public/assets/images/bdo-logo.png';
+$hasLogo = is_file($logoPath);
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -194,13 +197,19 @@ $chartPayload = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Dashboard — <?= e(APP_NAME) ?> Admin</title>
-    <link rel="stylesheet" href="assets/css/admin.css">
+    <link rel="stylesheet" href="../public/assets/css/admin.css">
+    <link rel="stylesheet" href="../public/assets/css/app.css">
 </head>
 <body>
     <header class="admin-header">
         <div class="header-inner">
             <div class="brand-lockup">
-                <span class="brand-wordmark">BDO</span>
+                <!-- if picture  -->
+                 <?php if ($hasLogo): ?>
+                    <img src="../public/assets/images/bdo-logo.png" alt="BDO" class="bdo-logo">
+                <?php else: ?>
+                    <span class="brand-wordmark">BDO</span>
+                <?php endif; ?>
                 <span class="brand-divider"></span>
                 <span class="brand-sub">Party Pulse Admin</span>
             </div>
