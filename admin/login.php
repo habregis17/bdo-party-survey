@@ -71,9 +71,14 @@ $csrf = csrf_token();
 <body class="login-body">
     <div class="login-card">
         <div class="login-brand">
-            <span class="brand-wordmark">BDO</span>
+            <!-- if picture  -->
+                 <?php if ($hasLogo): ?>
+                    <img src="../public/assets/images/bdo-logo.png" alt="BDO" class="bdo-logo">
+                <?php else: ?>
+                    <span class="brand-wordmark">BDO</span>
+                <?php endif; ?>
             <span class="brand-divider"></span>
-            <span class="brand-sub">Party Pulse Admin</span>
+            <span class="brand-sub">Staff End of Year Party Survey </span>
         </div>
         <h1>Sign In</h1>
         <p class="muted">Authorized administrators only. All survey responses remain strictly anonymous.</p>

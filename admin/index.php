@@ -211,7 +211,7 @@ $hasLogo = is_file($logoPath);
                     <span class="brand-wordmark">BDO</span>
                 <?php endif; ?>
                 <span class="brand-divider"></span>
-                <span class="brand-sub">Party Pulse Admin</span>
+                <span class="brand-sub">Year Party Survey </span>
             </div>
             <nav class="admin-nav">
                 <a href="index.php" class="active">Dashboard</a>
@@ -225,19 +225,12 @@ $hasLogo = is_file($logoPath);
         <div class="page-head">
             <div>
                 <h1>End-of-Year Party Feedback Overview</h1>
-                <p class="muted">
-                    Event Date: <strong>19 December 2026</strong> &bull;
-                    Status:
-                    <span class="status-pill <?= is_survey_open($survey) ? 'status-open' : 'status-closed' ?>">
-                        <?= is_survey_open($survey) ? 'Open' : 'Closed' ?>
-                    </span>
-                </p>
             </div>
-            <div class="export-actions">
-                <a href="/reports/export_pdf.php" class="btn btn-primary">Download PDF Report</a>
-                <a href="/reports/export_excel.php" class="btn btn-secondary">Export Excel</a>
+            <!-- <div class="export-actions">
+                <a href="../reports/export_pdf.php" class="btn btn-primary">Download PDF Report</a>
+                <a href="../reports/export_excel.php" class="btn btn-secondary">Export Excel</a>
                 <a href="/reports/export_csv.php" class="btn btn-secondary">Export CSV</a>
-            </div>
+            </div> -->
         </div>
 
         <!-- KPI Cards -->
@@ -245,7 +238,7 @@ $hasLogo = is_file($logoPath);
             <div class="kpi-card">
                 <div class="kpi-label">Total Responses</div>
                 <div class="kpi-value"><?= $totalResponses ?></div>
-                <div class="kpi-sub">Anonymous submissions</div>
+                <!-- <div class="kpi-sub">Anonymous submissions</div> -->
             </div>
             <div class="kpi-card kpi-red">
                 <div class="kpi-label">Overall Positive Experience</div>
@@ -262,11 +255,11 @@ $hasLogo = is_file($logoPath);
                 <div class="kpi-value"><?= $q6Pos['pct'] ?>%</div>
                 <div class="kpi-sub"><?= $q6Pos['count'] ?> of <?= $q6Pos['total'] ?> valid (Excellent / Very Good)</div>
             </div>
-            <div class="kpi-card kpi-slate">
+            <!-- <div class="kpi-card kpi-slate">
                 <div class="kpi-label">Latest Submission</div>
                 <div class="kpi-value kpi-value-sm"><?= e($latestSubmission) ?></div>
-                <div class="kpi-sub">Server timestamp</div>
-            </div>
+                <div class="kpi-sub">GMT + 2</div>
+            </div> -->
         </section>
 
         <?php if ($totalResponses === 0): ?>
@@ -293,29 +286,13 @@ $hasLogo = is_file($logoPath);
                     <h2>Rating Breakdown (All 3 Scaled Questions)</h2>
                     <div class="chart-box"><canvas id="chart-sentiment"></canvas></div>
                 </div>
-                <div class="panel panel-wide">
-                    <h2>Anonymous Submission Trend by Date</h2>
-                    <div class="chart-box chart-box-wide"><canvas id="chart-trend"></canvas></div>
-                </div>
+
             </section>
 
-            <!-- Keyword Frequency Summary -->
-            <?php if (!empty($topKeywords)): ?>
-                <section class="panel">
-                    <h2>Recurring Keyword Frequency (Automated Estimate)</h2>
-                    <p class="muted small-note">Simple stop-word filtered word counts across visible open-text responses. Always review the actual comments below for context.</p>
-                    <div class="keyword-chips">
-                        <?php foreach ($topKeywords as $word => $cnt): ?>
-                            <span class="kw-chip"><?= e($word) ?> <strong><?= $cnt ?></strong></span>
-                        <?php endforeach; ?>
-                    </div>
-                </section>
-            <?php endif; ?>
-
-            <!-- Written Feedback Explorer -->
-            <section class="panel">
+                    <!-- Written Feedback Explorer -->
+            <section class="panel" id="feedback-explorer">
                 <div class="panel-head-row">
-                    <h2>Written Feedback Explorer</h2>
+                    <h2>Open Ended Feedback</h2>
                     <form method="GET" action="index.php" class="filter-bar">
                         <select name="q" aria-label="Filter by question">
                             <option value="0">All Open-Text Questions</option>
@@ -336,32 +313,115 @@ $hasLogo = is_file($logoPath);
                 <?php if (empty($comments)): ?>
                     <p class="muted">No written comments match your current filter.</p>
                 <?php else: ?>
-                    <?php foreach ($openQuestions as $oq): ?>
-                        <?php
+                    <?php
+                        $activeFeedbackSections = [];
+                        foreach ($openQuestions as $oq) {
                             $oqId = (int)$oq['id'];
-                            if (empty($commentsByQ[$oqId])) {
-                                continue;
+                            if (!empty($commentsByQ[$oqId])) {
+                                $activeFeedbackSections[] = $oq;
                             }
-                        ?>
-                        <div class="feedback-section">
-                            <h3>Q<?= (int)$oq['display_order'] ?>: <?= e($oq['question_text']) ?> <span class="count-pill"><?= count($commentsByQ[$oqId]) ?></span></h3>
-                            <ul class="comment-list">
-                                <?php foreach ($commentsByQ[$oqId] as $item): ?>
-                                    <li class="comment-item">
-                                        <p><?= nl2br(e($item['answer_text'])) ?></p>
-                                        <span class="comment-date"><?= e(date('d M Y, H:i', strtotime($item['submitted_at']))) ?></span>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </div>
-                    <?php endforeach; ?>
+                        }
+                        $totalFeedbackQ = count($activeFeedbackSections);
+                    ?>
+
+                    <!-- Question Stepper Controls -->
+                    <div class="explorer-nav" id="explorer-nav" <?= $totalFeedbackQ <= 1 ? 'hidden' : '' ?>>
+                        <button type="button" class="btn btn-secondary btn-sm" style="background-color: #f0f0f0; border: 1px solid #ccc;" id="btn-fb-prev">
+                            <i class="fa-solid fa-arrow-left"></i> Previous Question
+                        </button>
+                        <span class="explorer-counter" id="explorer-counter">
+                            Question 1 of <?= $totalFeedbackQ ?>
+                        </span>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-fb-next">
+                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Question Slides -->
+                    <div class="explorer-slides" id="explorer-slides">
+                        <?php foreach ($activeFeedbackSections as $slideIdx => $oq): ?>
+                            <?php $oqId = (int)$oq['id']; ?>
+                            <div class="feedback-section feedback-slide" data-slide="<?= $slideIdx ?>" <?= $slideIdx === 0 ? '' : 'hidden' ?>>
+                                <h3>
+                                    Q<?= (int)$oq['display_order'] ?>: <?= e($oq['question_text']) ?>
+                                    <span class="count-pill"><?= count($commentsByQ[$oqId]) ?></span>
+                                </h3>
+
+                                <div class="comment-grid">
+                                    <?php foreach ($commentsByQ[$oqId] as $item): ?>
+                                        <?php
+                                            $rawText = trim((string)$item['answer_text']);
+                                            $isLong = mb_strlen($rawText) > 180;
+                                        ?>
+                                        <article class="comment-card <?= $isLong ? 'is-collapsible' : '' ?>">
+                                            <div class="comment-body <?= $isLong ? 'is-collapsed' : '' ?>">
+                                                <p><?= nl2br(e($rawText)) ?></p>
+                                            </div>
+                                            <div class="comment-card-footer">
+                                                <span class="comment-date">
+                                                    <i class="fa-regular fa-clock"></i>
+                                                    <?= e(date('d M Y, H:i', strtotime($item['submitted_at']))) ?>
+                                                </span>
+                                                <?php if ($isLong): ?>
+                                                    <button type="button" class="btn-toggle-comment" aria-expanded="false">
+                                                        Read more <i class="fa-solid fa-chevron-down"></i>
+                                                    </button>
+                                                <?php endif; ?>
+                                            </div>
+                                        </article>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
                 <?php endif; ?>
             </section>
         <?php endif; ?>
     </main>
 
     <script id="chart-data" type="application/json"><?= json_encode($chartPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?></script>
-    <script src="assets/js/chart.umd.min.js"></script>
-    <script src="assets/js/charts.js" defer></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="../public/assets/js/charts.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Question Next / Previous switcher
+    const slides = Array.from(document.querySelectorAll('.feedback-slide'));
+    const prevBtn = document.getElementById('btn-fb-prev');
+    const nextBtn = document.getElementById('btn-fb-next');
+    const counter = document.getElementById('explorer-counter');
+    let currentSlide = 0;
+
+    function showSlide(index) {
+        if (!slides.length) return;
+        currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, i) => {
+            slide.hidden = (i !== currentSlide);
+        });
+        if (counter) counter.textContent = `Question ${currentSlide + 1} of ${slides.length}`;
+        if (prevBtn) prevBtn.disabled = (currentSlide === 0);
+        if (nextBtn) nextBtn.disabled = (currentSlide === slides.length - 1);
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+    showSlide(0);
+
+    // Expand / Collapse long answer cards
+    document.querySelectorAll('.btn-toggle-comment').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const card = btn.closest('.comment-card');
+            const body = card.querySelector('.comment-body');
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+
+            body.classList.toggle('is-collapsed', expanded);
+            btn.setAttribute('aria-expanded', String(!expanded));
+            btn.innerHTML = expanded
+                ? 'Read more <i class="fa-solid fa-chevron-down"></i>'
+                : 'Show less <i class="fa-solid fa-chevron-up"></i>';
+        });
+    });
+});
+</script>
 </body>
 </html>
