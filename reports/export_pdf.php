@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../../vendor/autoload.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
 
@@ -98,7 +98,7 @@ $genDate = date('d F Y, H:i');
 
 $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><style>
     body { font-family: "DejaVu Sans", sans-serif; color: #333333; font-size: 11px; line-height: 1.45; margin: 0; padding: 0; }
-    .cover { background: #98002E; color: #FFFFFF; padding: 120px 50px; page-break-after: always; }
+    .cover { background: #ffffff; color: #333333; padding: 120px 50px; page-break-after: always; }
     .cover h1 { font-size: 32px; margin: 28px 0 10px; }
     .cover p { font-size: 14px; opacity: 0.92; margin: 6px 0; }
     .accent-line { width: 80px; height: 5px; background: #E81A3B; margin: 24px 0; }
@@ -121,18 +121,17 @@ $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><style>
 $html .= '<div class="cover">'
     . $logoHtml
     . '<div class="accent-line"></div>'
-    . '<h1>BDO Party Pulse</h1>'
+    . '<h1>BDO Staff End of Year Party</h1>'
     . '<p style="font-size:18px;font-weight:bold;">Staff End-of-Year Party Feedback Report</p>'
-    . '<p>BDO East Africa (Rwanda)</p>'
+    . '<p>BDO East Africa (Rwanda) Ltd</p>'
     . '<p>Event Date: Saturday, 19 December 2026</p>'
     . '<p style="margin-top:60px;font-size:11px;">Report Generated: ' . e($genDate) . '</p>'
-    . '<p style="font-size:11px;">Confidential — Internal Management Use &bull; All Responses Anonymous</p>'
     . '</div>';
 
 // Executive Summary & Distributions
 $html .= '<div class="section">'
     . '<h2>1. Executive Summary</h2>'
-    . '<p>This report presents the actual, unedited anonymous feedback collected through <strong>BDO Party Pulse</strong> for the End-of-Year Party held on <strong>19 December 2026</strong>. All percentages use the number of valid answers to each question as the denominator.</p>'
+    . '<p>This report presents the actual, unedited anonymous feedback collected through <strong>BDO Staff End of Year Party Survey</strong> held on <strong>19 December 2026</strong>. All percentages use the number of valid answers to each question as the denominator.</p>'
     . '<table class="kpi-row"><tr>'
     . '<td><div class="kpi-num">' . $totalResponses . '</div><div>Total Responses</div></td>'
     . '<td><div class="kpi-num">' . $q1Pos['pct'] . '%</div><div>Positive Experience<br><span class="note">(' . $q1Pos['cnt'] . '/' . $q1Pos['total'] . ')</span></div></td>'
@@ -142,9 +141,7 @@ $html .= '<div class="section">'
     . '<h2>2. Overall Experience (Q1)</h2>' . render_bar_table($q1)
     . '<h2>3. Venue &amp; Atmosphere Satisfaction (Q3)</h2>' . render_bar_table($q3)
     . '<h2>4. Event Organization Ratings (Q6)</h2>' . render_bar_table($q6)
-    . '<h2 style="page-break-before:always;">5. Appendix: Anonymous Written Feedback</h2>'
-    . '<p class="note">Actual respondent comments are displayed verbatim below. No respondent identifiers are stored or included.</p>';
-
+    . '<h2 style="page-break-before:always;">5. Written Feedback</h2>';
 if (empty($commentsByQ)) {
     $html .= '<p>No written comments have been submitted yet.</p>';
 } else {
@@ -168,5 +165,5 @@ $dompdf = new Dompdf($options);
 $dompdf->loadHtml($html, 'UTF-8');
 $dompdf->setPaper('A4', 'portrait');
 $dompdf->render();
-$dompdf->stream('bdo_party_pulse_report_' . date('Ymd_His') . '.pdf', ['Attachment' => true]);
+$dompdf->stream('EOYPARTYSURVEY2026' . date('Ymd_His') . '.pdf', ['Attachment' => true]);
 exit;

@@ -226,11 +226,11 @@ $hasLogo = is_file($logoPath);
             <div>
                 <h1>End-of-Year Party Feedback Overview</h1>
             </div>
-            <!-- <div class="export-actions">
+            <div class="export-actions">
                 <a href="../reports/export_pdf.php" class="btn btn-primary">Download PDF Report</a>
-                <a href="../reports/export_excel.php" class="btn btn-secondary">Export Excel</a>
-                <a href="/reports/export_csv.php" class="btn btn-secondary">Export CSV</a>
-            </div> -->
+                <!-- <a href="../reports/export_excel.php" class="btn btn-secondary">Export Excel</a>
+                <a href="/reports/export_csv.php" class="btn btn-secondary">Export CSV</a> -->
+            </div>
         </div>
 
         <!-- KPI Cards -->
